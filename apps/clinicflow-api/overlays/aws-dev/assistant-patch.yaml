@@ -1,0 +1,39 @@
+# Front desk assistant on Amazon Bedrock (app ADR 0017, infra ADR 0018).
+# k3s has no webhook to inject web identity settings, so they are written out here.
+# boto3 reads AWS_ROLE_ARN and AWS_WEB_IDENTITY_TOKEN_FILE and refreshes the token itself.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clinicflow-api
+  namespace: clinicflow-dev
+spec:
+  template:
+    spec:
+      serviceAccountName: clinicflow-api
+      containers:
+        - name: clinicflow-api
+          env:
+            - name: AI_ENABLED
+              value: "true"
+            - name: AI_MODEL_ID
+              value: us.anthropic.claude-sonnet-5
+            - name: AWS_REGION
+              value: us-east-1
+            - name: AWS_STS_REGIONAL_ENDPOINTS
+              value: regional
+            - name: AWS_ROLE_ARN
+              value: arn:aws:iam::016817716801:role/clinicflow-dev-api
+            - name: AWS_WEB_IDENTITY_TOKEN_FILE
+              value: /var/run/secrets/aws/token
+          volumeMounts:
+            - name: aws-token
+              mountPath: /var/run/secrets/aws
+              readOnly: true
+      volumes:
+        - name: aws-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: sts.amazonaws.com
+                  expirationSeconds: 3600
+                  path: token
