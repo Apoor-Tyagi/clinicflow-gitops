@@ -15,9 +15,17 @@ spec:
           env:
             - name: AI_ENABLED
               value: "true"
+            # Amazon Nova 2 Lite until the account's Claude Marketplace subscription is
+            # fixed. Nova is not sold through Marketplace. It takes no thinking setting,
+            # so AI_THINKING is empty. To go back: the Claude profile and "disabled".
             - name: AI_MODEL_ID
-              value: us.anthropic.claude-sonnet-5
+              value: us.amazon.nova-2-lite-v1:0
+            - name: AI_THINKING
+              value: ""
             - name: AWS_REGION
+              value: us-east-1
+            # boto3 reads only AWS_DEFAULT_REGION, so STS uses its regional endpoint.
+            - name: AWS_DEFAULT_REGION
               value: us-east-1
             - name: AWS_STS_REGIONAL_ENDPOINTS
               value: regional
